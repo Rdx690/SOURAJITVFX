@@ -30,3 +30,6 @@
 - [x] Add explicit save, reset-to-defaults, JSON export, and JSON import actions.
 - [x] Make saved content persist in the browser and render on the public portfolio through the shared content model.
 - [x] Keep the dashboard responsive and clearly identify its local-browser persistence limitation.
+
+## Positioning update
+- [x] Add Full-Stack Developer consistently to the profile, hero role, metadata, focus direction, and toolkit defaults.

@@ -8,7 +8,7 @@ export const portfolioContent = {
     age: '15',
     location: 'Agartala, Tripura, India',
     nationality: 'Indian',
-    profession: 'VFX Editor & Web Developer',
+    profession: 'VFX Editor & Full-Stack Developer',
     email: 'sourajitvfx@gmail.com',
     instagram: '@sourajitvfx',
     instagramUrl: 'https://instagram.com/sourajitvfx',
@@ -16,7 +16,7 @@ export const portfolioContent = {
     bio: "I'm Sourajit Sarkar, also known as SOURAJITVFX. I'm passionate about VFX editing, web development, AI and technology.",
   },
   copy: {
-    heroRole: 'VFX Editor × Web Developer',
+    heroRole: 'VFX Editor × Full-Stack Developer',
     heroIntro: 'I shape visuals, interfaces and experiments at the intersection of motion, code and curiosity.',
     aboutLede: 'A personal practice built around making things feel sharper, stranger and more alive.',
     focusIntro: 'Four directions I keep returning to — each one a way to turn curiosity into something people can see, use or feel.',
@@ -25,13 +25,13 @@ export const portfolioContent = {
   },
   disciplines: [
     { number: '01', label: 'VFX / EDITING', title: 'Make the frame hit harder.', copy: 'Visual rhythm, compositing and motion-led edits that turn raw footage into a feeling.', tags: ['Compositing', 'Motion', 'Storytelling'], accent: 'violet' },
-    { number: '02', label: 'WEB DEVELOPMENT', title: 'Build ideas people can use.', copy: 'Responsive interfaces with a sharp point of view, from the first wireframe to the final interaction.', tags: ['Frontend', 'UI systems', 'Responsive'], accent: 'cyan' },
+    { number: '02', label: 'FULL-STACK DEVELOPMENT', title: 'Build ideas people can use.', copy: 'Responsive interfaces, APIs and product systems with a sharp point of view from the first wireframe to the final interaction.', tags: ['Frontend', 'Backend', 'APIs'], accent: 'cyan' },
     { number: '03', label: 'AI / EXPERIMENTS', title: 'Curiosity is part of the toolkit.', copy: 'Exploring how AI can extend creative workflows, accelerate prototyping and unlock new directions.', tags: ['Prompting', 'Experiments', 'Automation'], accent: 'lime' },
     { number: '04', label: 'TECHNOLOGY', title: 'Stay close to what is next.', copy: 'Learning in public, testing new tools and connecting design thinking with technical craft.', tags: ['Systems', 'Learning', 'Future-facing'], accent: 'orange' },
   ],
   toolkit: [
     { group: 'Creative', items: ['VFX Editing', 'Video Editing', 'Motion Design', 'Compositing'] },
-    { group: 'Build', items: ['HTML', 'CSS', 'JavaScript', 'Responsive UI'] },
+    { group: 'Build', items: ['HTML', 'CSS', 'JavaScript', 'Responsive UI', 'React', 'Node.js', 'APIs', 'Databases'] },
     { group: 'Explore', items: ['AI Tools', 'Prompt Craft', 'Creative Tech', 'Rapid Prototyping'] },
   ],
 };
@@ -60,10 +60,24 @@ export function normalizeContent(value) {
   };
 }
 
+function migrateLegacyContent(value) {
+  const next = normalizeContent(value);
+  if (next.profile.profession === 'VFX Editor & Web Developer') next.profile.profession = portfolioContent.profile.profession;
+  if (next.copy.heroRole === 'VFX Editor × Web Developer') next.copy.heroRole = portfolioContent.copy.heroRole;
+  if (next.disciplines[1]?.label === 'WEB DEVELOPMENT') {
+    next.disciplines[1] = clone(portfolioContent.disciplines[1]);
+  }
+  const buildGroup = next.toolkit.find((group) => group.group === 'Build');
+  if (buildGroup && buildGroup.items.length === 4 && buildGroup.items.includes('Responsive UI')) {
+    buildGroup.items = clone(portfolioContent.toolkit[1].items);
+  }
+  return next;
+}
+
 export function getPortfolioContent() {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored ? normalizeContent(JSON.parse(stored)) : clone(portfolioContent);
+    return stored ? migrateLegacyContent(JSON.parse(stored)) : clone(portfolioContent);
   } catch {
     return clone(portfolioContent);
   }
