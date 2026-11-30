@@ -1,5 +1,6 @@
 {
   "routes": [
-    { "path": "/", "title": "SOURAJITVFX Portfolio" }
+    { "path": "/", "title": "SOURAJITVFX Portfolio" },
+    { "path": "/admin", "title": "SOURAJITVFX Content Admin" }
   ]
 }
