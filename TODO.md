@@ -33,3 +33,8 @@
 
 ## Positioning update
 - [x] Add Full-Stack Developer consistently to the profile, hero role, metadata, focus direction, and toolkit defaults.
+
+## Search discoverability
+- [x] Add crawler-readable title, description, keywords, Open Graph, Twitter Card, and Person structured data for SOURAJITVFX and Sourajit VFX searches.
+- [x] Add robots rules that keep the local admin dashboard out of search results.
+- [ ] Configure canonical URL, sitemap, publish the site on a real public domain, and submit it to Google Search Console once the public URL is available.
