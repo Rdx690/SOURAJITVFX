@@ -5,6 +5,7 @@ const { profile, disciplines, toolkit } = content;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const escapeHTML = (value) => String(value ?? '').replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]);
 const getPath = (object, path) => path.split('.').reduce((current, key) => current?.[key], object);
+const safeUrl = (value) => /^(https?:\/\/|mailto:)/i.test(String(value || '').trim()) ? String(value).trim() : '';
 
 for (const element of document.querySelectorAll('[data-bind]')) {
   const value = getPath(content, element.dataset.bind);
@@ -32,7 +33,15 @@ const toolkitGroups = document.querySelector('#toolkit-groups');
 toolkitGroups.innerHTML = toolkit.map((group, index) => `
   <article class="toolkit-group" data-reveal data-delay="${index * 120}">
     <div class="toolkit-group-title"><span>${escapeHTML(group.group)}</span><span>0${index + 1}</span></div>
-    <ul class="toolkit-items">${(group.items || []).map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>
+    <ul class="toolkit-items">${(group.items || []).map((item) => {
+      const entry = typeof item === 'string' ? { name: item, url: '', logoUrl: '' } : item;
+      const name = String(entry.name || 'Toolkit item');
+      const url = safeUrl(entry.url);
+      const logoUrl = safeUrl(entry.logoUrl);
+      const mark = logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" />` : `<span>${escapeHTML(name.slice(0, 1).toUpperCase())}</span>`;
+      const inner = `<span class="toolkit-item-mark">${mark}</span><span class="toolkit-item-name">${escapeHTML(name)}</span>${url ? '<b>↗</b>' : ''}`;
+      return `<li>${url ? `<a class="toolkit-item-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<span class="toolkit-item-link is-static">${inner}</span>`}</li>`;
+    }).join('')}</ul>
   </article>
 `).join('');
 

@@ -14,6 +14,8 @@ const setPath = (object, path, value) => {
 let draft = clone(getPortfolioContent());
 let dirty = false;
 const app = document.body;
+const ADMIN_AUTH_KEY = 'sourajitvfx-admin-auth';
+const ADMIN_PASSWORD_HASH = 'ce0c39db8005c1a520994f19fabade80df2c8ba252fb751e8d12a2767bbc07e9';
 
 const field = (label, path, value, options = {}) => {
   const tag = options.multiline ? 'textarea' : 'input';
@@ -30,7 +32,7 @@ function renderShell() {
         <a class="admin-brand" href="/" aria-label="Back to SOURAJITVFX portfolio"><span class="admin-brand-mark"><img src="/assets/sourajitvfx-logo.png" alt="" /></span><span>SOURAJIT<span>VFX</span></span></a>
         <div class="admin-sidebar-copy"><span>CONTROL ROOM / 001</span><h1>Content<br /><em>desk.</em></h1><p>Shape the public portfolio without touching the code.</p></div>
         <nav class="admin-nav" aria-label="Admin sections"><a href="#profile">Profile <span>01</span></a><a href="#directions">Directions <span>02</span></a><a href="#toolkit">Toolkit <span>03</span></a><a href="#data">Data <span>04</span></a></nav>
-        <div class="admin-sidebar-footer"><span class="admin-local-dot"></span><p>LOCAL WORKSPACE<br /><strong>Changes save in this browser</strong></p><a href="/" class="admin-back-link">← View live site</a></div>
+        <div class="admin-sidebar-footer"><span class="admin-local-dot"></span><p>LOCAL WORKSPACE<br /><strong>Changes save in this browser</strong></p><a href="/" class="admin-back-link">← View live site</a><button class="admin-lock-button" type="button" data-action="logout">Lock dashboard</button></div>
       </aside>
       <main class="admin-main">
         <header class="admin-topbar"><div><span class="admin-kicker">SOURAJITVFX / ADMIN</span><h2>Manage your story.</h2></div><div class="admin-top-actions"><span class="admin-save-state" id="save-state">All changes saved</span><a class="admin-outline-button" href="/" target="_blank" rel="noopener">Open portfolio ↗</a></div></header>
@@ -60,7 +62,7 @@ function renderDisciplines() {
 function renderToolkit() {
   const editor = document.querySelector('#toolkit-editor');
   editor.innerHTML = draft.toolkit.map((group, groupIndex) => `
-    <article class="admin-editor-card toolkit-admin-card"><div class="admin-editor-card-top"><span>Group ${String(groupIndex + 1).padStart(2, '0')}</span><button class="admin-icon-button" type="button" data-action="remove-group" data-group-index="${groupIndex}" aria-label="Remove toolkit group">×</button></div>${field('Group name', `toolkit.${groupIndex}.group`, group.group)}<div class="admin-items-heading"><span>Items</span><button class="admin-mini-button" type="button" data-action="add-item" data-group-index="${groupIndex}">＋ Add item</button></div><div class="admin-items-list">${(group.items || []).map((item, itemIndex) => `<div class="admin-item-row"><span class="admin-item-index">${String(itemIndex + 1).padStart(2, '0')}</span><input type="text" data-path="toolkit.${groupIndex}.items.${itemIndex}" value="${escapeHTML(item)}" aria-label="Toolkit item ${itemIndex + 1}" /><button class="admin-remove-item" type="button" data-action="remove-item" data-group-index="${groupIndex}" data-item-index="${itemIndex}" aria-label="Remove toolkit item">×</button></div>`).join('')}</div></article>`).join('');
+    <article class="admin-editor-card toolkit-admin-card"><div class="admin-editor-card-top"><span>Group ${String(groupIndex + 1).padStart(2, '0')}</span><button class="admin-icon-button" type="button" data-action="remove-group" data-group-index="${groupIndex}" aria-label="Remove toolkit group">×</button></div>${field('Group name', `toolkit.${groupIndex}.group`, group.group)}<div class="admin-items-heading"><div><span>Items</span><small>Name / URL / Logo URL</small></div><button class="admin-mini-button" type="button" data-action="add-item" data-group-index="${groupIndex}">＋ Add item</button></div><div class="admin-items-list">${(group.items || []).map((item, itemIndex) => { const entry = typeof item === 'string' ? { name: item, url: '', logoUrl: '' } : item; return `<div class="admin-item-row admin-item-row-rich"><span class="admin-item-index">${String(itemIndex + 1).padStart(2, '0')}</span><input type="text" data-path="toolkit.${groupIndex}.items.${itemIndex}.name" value="${escapeHTML(entry.name)}" placeholder="Name" aria-label="Toolkit item ${itemIndex + 1} name" /><input type="url" data-path="toolkit.${groupIndex}.items.${itemIndex}.url" value="${escapeHTML(entry.url)}" placeholder="https://tool-url.com" aria-label="Toolkit item ${itemIndex + 1} URL" /><input type="url" data-path="toolkit.${groupIndex}.items.${itemIndex}.logoUrl" value="${escapeHTML(entry.logoUrl)}" placeholder="https://.../logo.svg" aria-label="Toolkit item ${itemIndex + 1} logo URL" /><button class="admin-remove-item" type="button" data-action="remove-item" data-group-index="${groupIndex}" data-item-index="${itemIndex}" aria-label="Remove toolkit item">×</button></div>`; }).join('')}</div></article>`).join('');
 }
 
 function setDirty() {
@@ -89,6 +91,41 @@ function actionResult(message, kind = 'success') {
   window.setTimeout(() => { if (!dirty) setClean(); }, 2600);
 }
 
+async function hashPassword(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function renderLogin(error = '') {
+  app.className = 'admin-body admin-login-body';
+  app.innerHTML = `<main class="admin-login"><div class="admin-login-card"><a class="admin-brand" href="/" aria-label="Back to SOURAJITVFX portfolio"><span class="admin-brand-mark"><img src="/assets/sourajitvfx-logo.png" alt="" /></span><span>SOURAJIT<span>VFX</span></span></a><span class="admin-kicker">PRIVATE AREA / ADMIN</span><h1>Enter the<br /><em>control room.</em></h1><p class="admin-login-copy">Toolkit links, logos, profile copy and portfolio content live here.</p><form id="admin-login-form"><label class="admin-field"><span>Admin password</span><input id="admin-password" type="password" autocomplete="current-password" required placeholder="Enter password" /></label><p class="admin-login-error" id="admin-login-error">${escapeHTML(error)}</p><button class="admin-solid-button admin-login-button" type="submit">Unlock dashboard <span>↗</span></button></form><small class="admin-login-note">Browser-local protection. For real multi-user security, connect a server/database authentication layer.</small></div></main>`;
+  document.querySelector('#admin-login-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector('button');
+    const input = document.querySelector('#admin-password');
+    button.disabled = true;
+    button.textContent = 'Checking…';
+    const valid = (await hashPassword(input.value)) === ADMIN_PASSWORD_HASH;
+    if (!valid) {
+      document.querySelector('#admin-login-error').textContent = 'Incorrect password. Try again.';
+      input.value = '';
+      input.focus();
+      button.disabled = false;
+      button.innerHTML = 'Unlock dashboard <span>↗</span>';
+      return;
+    }
+    sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
+    draft = clone(getPortfolioContent());
+    renderShell();
+  });
+}
+
+function bootAdmin() {
+  if (sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true') renderShell();
+  else renderLogin();
+}
+
 function bindAdminEvents() {
   document.querySelector('.admin-app').addEventListener('input', (event) => {
     const target = event.target.closest('[data-path]');
@@ -108,9 +145,10 @@ function bindAdminEvents() {
     const index = Number(button.dataset.index);
 
     if (action === 'save') saveDraft();
-    if (action === 'add-group') { draft.toolkit.push({ group: 'New Group', items: ['New Item'] }); renderToolkit(); setDirty(); }
+    if (action === 'logout') { sessionStorage.removeItem(ADMIN_AUTH_KEY); dirty = false; bootAdmin(); }
+    if (action === 'add-group') { draft.toolkit.push({ group: 'New Group', items: [{ name: 'New Item', url: '', logoUrl: '' }] }); renderToolkit(); setDirty(); }
     if (action === 'remove-group') { draft.toolkit.splice(groupIndex, 1); renderToolkit(); setDirty(); }
-    if (action === 'add-item') { draft.toolkit[groupIndex].items.push('New Item'); renderToolkit(); setDirty(); }
+    if (action === 'add-item') { draft.toolkit[groupIndex].items.push({ name: 'New Item', url: '', logoUrl: '' }); renderToolkit(); setDirty(); }
     if (action === 'remove-item') { draft.toolkit[groupIndex].items.splice(itemIndex, 1); renderToolkit(); setDirty(); }
     if (action === 'add-discipline') { draft.disciplines.push({ number: String(draft.disciplines.length + 1).padStart(2, '0'), label: 'NEW DIRECTION', title: 'A new direction.', copy: 'Describe the capability here.', tags: ['New', 'Skill'], accent: 'violet' }); renderDisciplines(); setDirty(); }
     if (action === 'remove-discipline') { draft.disciplines.splice(index, 1); renderDisciplines(); setDirty(); }
@@ -144,7 +182,7 @@ function bindAdminEvents() {
   });
 }
 
-renderShell();
+bootAdmin();
 
 window.addEventListener('beforeunload', (event) => {
   if (!dirty) return;

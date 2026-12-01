@@ -30,9 +30,28 @@ export const portfolioContent = {
     { number: '04', label: 'TECHNOLOGY', title: 'Stay close to what is next.', copy: 'Learning in public, testing new tools and connecting design thinking with technical craft.', tags: ['Systems', 'Learning', 'Future-facing'], accent: 'orange' },
   ],
   toolkit: [
-    { group: 'Creative', items: ['VFX Editing', 'Video Editing', 'Motion Design', 'Compositing'] },
-    { group: 'Build', items: ['HTML', 'CSS', 'JavaScript', 'Responsive UI', 'React', 'Node.js', 'APIs', 'Databases'] },
-    { group: 'Explore', items: ['AI Tools', 'Prompt Craft', 'Creative Tech', 'Rapid Prototyping'] },
+    { group: 'Creative', items: [
+      { name: 'VFX Editing', url: 'https://www.adobe.com/products/aftereffects.html', logoUrl: 'https://cdn.simpleicons.org/adobeaftereffects' },
+      { name: 'Video Editing', url: 'https://www.adobe.com/products/premiere.html', logoUrl: 'https://cdn.simpleicons.org/adobepremierepro' },
+      { name: 'Motion Design', url: '', logoUrl: '' },
+      { name: 'Compositing', url: '', logoUrl: '' },
+    ] },
+    { group: 'Build', items: [
+      { name: 'HTML', url: 'https://developer.mozilla.org/en-US/docs/Web/HTML', logoUrl: 'https://cdn.simpleicons.org/html5' },
+      { name: 'CSS', url: 'https://developer.mozilla.org/en-US/docs/Web/CSS', logoUrl: 'https://cdn.simpleicons.org/css3' },
+      { name: 'JavaScript', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript', logoUrl: 'https://cdn.simpleicons.org/javascript' },
+      { name: 'Responsive UI', url: '', logoUrl: '' },
+      { name: 'React', url: 'https://react.dev', logoUrl: 'https://cdn.simpleicons.org/react' },
+      { name: 'Node.js', url: 'https://nodejs.org', logoUrl: 'https://cdn.simpleicons.org/nodedotjs' },
+      { name: 'APIs', url: 'https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Client-side_web_APIs/Introduction', logoUrl: '' },
+      { name: 'Databases', url: '', logoUrl: '' },
+    ] },
+    { group: 'Explore', items: [
+      { name: 'AI Tools', url: '', logoUrl: '' },
+      { name: 'Prompt Craft', url: '', logoUrl: '' },
+      { name: 'Creative Tech', url: '', logoUrl: '' },
+      { name: 'Rapid Prototyping', url: '', logoUrl: '' },
+    ] },
   ],
 };
 
@@ -55,7 +74,11 @@ export function normalizeContent(value) {
     })),
     toolkit: incomingToolkit.map((group) => ({
       group: String(group?.group || 'New Group'),
-      items: Array.isArray(group?.items) ? group.items.map((item) => String(item)).filter(Boolean) : [],
+      items: Array.isArray(group?.items) ? group.items.map((item) => typeof item === 'string' ? ({ name: item, url: '', logoUrl: '' }) : ({
+        name: String(item?.name || 'New Item'),
+        url: String(item?.url || ''),
+        logoUrl: String(item?.logoUrl || ''),
+      })).filter((item) => item.name) : [],
     })),
   };
 }
@@ -68,8 +91,11 @@ function migrateLegacyContent(value) {
     next.disciplines[1] = clone(portfolioContent.disciplines[1]);
   }
   const buildGroup = next.toolkit.find((group) => group.group === 'Build');
-  if (buildGroup && buildGroup.items.length === 4 && buildGroup.items.includes('Responsive UI')) {
-    buildGroup.items = clone(portfolioContent.toolkit[1].items);
+  if (buildGroup && buildGroup.items.some((item) => item.name === 'Responsive UI')) {
+    const hasLegacyOnlyItems = buildGroup.items.every((item) => !item.url && !item.logoUrl);
+    if (hasLegacyOnlyItems && buildGroup.items.length < portfolioContent.toolkit[1].items.length) {
+      buildGroup.items = clone(portfolioContent.toolkit[1].items);
+    }
   }
   return next;
 }

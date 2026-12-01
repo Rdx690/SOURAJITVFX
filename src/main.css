@@ -143,7 +143,18 @@ img, video { display: block; max-width: 100%; }
 .toolkit-group:first-child .toolkit-group-title { color: var(--acid); }
 .toolkit-items { display: flex; flex-direction: column; gap: 8px; margin: 54px 0 0; padding: 0; list-style: none; }
 .toolkit-items li { padding-bottom: 11px; border-bottom: 1px solid rgba(9,10,14,.13); font-size: 18px; letter-spacing: -.04em; }
+.toolkit-item-link { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 11px; min-height: 28px; transition: color .2s, transform .2s; }
+.toolkit-item-link:hover, .toolkit-item-link:focus-visible { color: #6d931d; transform: translateX(4px); }
+.toolkit-item-link.is-static { cursor: default; }
+.toolkit-item-link.is-static:hover { color: inherit; transform: none; }
+.toolkit-item-mark { width: 24px; height: 24px; display: grid; place-items: center; overflow: hidden; color: var(--ink); background: var(--acid); border-radius: 6px; font: 11px var(--mono); }
+.toolkit-item-mark img { width: 100%; height: 100%; padding: 5px; object-fit: contain; background: var(--white); }
+.toolkit-item-name { min-width: 0; }
+.toolkit-item-link b { justify-self: end; color: #779c25; font: 16px var(--sans); font-weight: 400; }
 .toolkit-group:first-child .toolkit-items li { border-color: var(--dark-line); font-size: clamp(24px, 3vw, 36px); }
+.toolkit-group:first-child .toolkit-item-mark { color: var(--white); background: rgba(194,255,101,.18); }
+.toolkit-group:first-child .toolkit-item-link:hover, .toolkit-group:first-child .toolkit-item-link:focus-visible { color: var(--acid); }
+.toolkit-group:first-child .toolkit-item-link b { color: var(--acid); }
 .toolkit-group:nth-child(2) .toolkit-items, .toolkit-group:nth-child(3) .toolkit-items { gap: 7px; margin-top: 30px; }
 .toolkit-group:nth-child(2) .toolkit-items li, .toolkit-group:nth-child(3) .toolkit-items li { padding-bottom: 0; border: 0; font-size: 14px; }
 .toolkit-bottom { display: flex; justify-content: space-between; gap: 20px; margin-top: 76px; padding-top: 14px; color: var(--muted-ink); border-top: 1px solid var(--line); font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }

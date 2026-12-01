@@ -38,3 +38,9 @@
 - [x] Add crawler-readable title, description, keywords, Open Graph, Twitter Card, and Person structured data for SOURAJITVFX and Sourajit VFX searches.
 - [x] Add robots rules that keep the local admin dashboard out of search results.
 - [ ] Configure canonical URL, sitemap, publish the site on a real public domain, and submit it to Google Search Console once the public URL is available.
+
+## Toolkit links and admin gate
+- [x] Store toolkit entries with a name, optional website URL, and optional logo URL.
+- [x] Render toolkit URLs as safe external links with logo images or fallback marks on the public site.
+- [x] Protect the local admin dashboard with the requested password gate and a lock action.
+- [x] Make clear that browser-local password protection is not a substitute for server authentication.
