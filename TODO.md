@@ -52,3 +52,7 @@
 ## Page opening animation
 - [x] Add a branded first-load intro with SOURAJITVFX wordmark reveal, progress indicator, orbit accents, and a smooth transition into the portfolio.
 - [x] Keep the intro short, responsive, removable after load, and immediately simplified for reduced-motion users.
+
+## Pixora AI Studio toolkit entry
+- [x] Add PIXORA AI STUDIO to the public Explore toolkit group with the supplied image URL and website URL.
+- [x] Update the public positioning and marquee to include AI image editing, prompt craft, and photo-editing workflows.

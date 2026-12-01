@@ -26,7 +26,7 @@ export const portfolioContent = {
   disciplines: [
     { number: '01', label: 'VFX / EDITING', title: 'Make the frame hit harder.', copy: 'Visual rhythm, compositing and motion-led edits that turn raw footage into a feeling.', tags: ['Compositing', 'Motion', 'Storytelling'], accent: 'violet' },
     { number: '02', label: 'FULL-STACK DEVELOPMENT', title: 'Build ideas people can use.', copy: 'Responsive interfaces, APIs and product systems with a sharp point of view from the first wireframe to the final interaction.', tags: ['Frontend', 'Backend', 'APIs'], accent: 'cyan' },
-    { number: '03', label: 'AI / EXPERIMENTS', title: 'Curiosity is part of the toolkit.', copy: 'Exploring how AI can extend creative workflows, accelerate prototyping and unlock new directions.', tags: ['Prompting', 'Experiments', 'Automation'], accent: 'lime' },
+    { number: '03', label: 'AI / IMAGE EDITING', title: 'Make every pixel more intentional.', copy: 'Exploring AI image enhancement, photo editing prompts and creative workflows that turn an idea into a finished visual.', tags: ['Prompting', 'Photo Editing', 'Experiments'], accent: 'lime' },
     { number: '04', label: 'TECHNOLOGY', title: 'Stay close to what is next.', copy: 'Learning in public, testing new tools and connecting design thinking with technical craft.', tags: ['Systems', 'Learning', 'Future-facing'], accent: 'orange' },
   ],
   toolkit: [
@@ -49,6 +49,7 @@ export const portfolioContent = {
     { group: 'Explore', items: [
       { name: 'AI Tools', url: '', logoUrl: '' },
       { name: 'Prompt Craft', url: '', logoUrl: '' },
+      { name: 'Pixora AI Studio', url: 'https://sourajitvfxpanel.site.je', logoUrl: 'https://i.ibb.co/Xr9B0Yyh/file-00000000800881f89916acc289547a30.png' },
       { name: 'Creative Tech', url: '', logoUrl: '' },
       { name: 'Rapid Prototyping', url: '', logoUrl: '' },
     ] },
@@ -90,12 +91,19 @@ function migrateLegacyContent(value) {
   if (next.disciplines[1]?.label === 'WEB DEVELOPMENT') {
     next.disciplines[1] = clone(portfolioContent.disciplines[1]);
   }
+  if (next.disciplines[2]?.label === 'AI / EXPERIMENTS') {
+    next.disciplines[2] = clone(portfolioContent.disciplines[2]);
+  }
   const buildGroup = next.toolkit.find((group) => group.group === 'Build');
   if (buildGroup && buildGroup.items.some((item) => item.name === 'Responsive UI')) {
     const hasLegacyOnlyItems = buildGroup.items.every((item) => !item.url && !item.logoUrl);
     if (hasLegacyOnlyItems && buildGroup.items.length < portfolioContent.toolkit[1].items.length) {
       buildGroup.items = clone(portfolioContent.toolkit[1].items);
     }
+  }
+  const exploreGroup = next.toolkit.find((group) => group.group === 'Explore');
+  if (exploreGroup && !exploreGroup.items.some((item) => item.name === 'Pixora AI Studio')) {
+    exploreGroup.items.push({ name: 'Pixora AI Studio', url: 'https://sourajitvfxpanel.site.je', logoUrl: 'https://i.ibb.co/Xr9B0Yyh/file-00000000800881f89916acc289547a30.png' });
   }
   return next;
 }
