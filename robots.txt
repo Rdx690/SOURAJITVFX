@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+# Replace this repository URL with the real public portfolio URL when available.
+Sitemap: https://github.com/Rdx690/SOURAJITVFX/sitemap.xml
