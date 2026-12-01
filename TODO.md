@@ -48,3 +48,7 @@
 ## Reference-inspired motion update
 - [x] Add a dark hero animation inspired by the supplied reference: responsive glowing nodes, connecting lines, pointer parallax, and cinematic profile scan/floating motion.
 - [x] Preserve SOURAJITVFX identity, supplied media, one-line white/red heading, mobile layout, and reduced-motion accessibility while adapting the visual direction.
+
+## Page opening animation
+- [x] Add a branded first-load intro with SOURAJITVFX wordmark reveal, progress indicator, orbit accents, and a smooth transition into the portfolio.
+- [x] Keep the intro short, responsive, removable after load, and immediately simplified for reduced-motion users.

@@ -7,6 +7,38 @@ const escapeHTML = (value) => String(value ?? '').replace(/[&<>'"]/g, (character
 const getPath = (object, path) => path.split('.').reduce((current, key) => current?.[key], object);
 const safeUrl = (value) => /^(https?:\/\/|mailto:)/i.test(String(value || '').trim()) ? String(value).trim() : '';
 
+const pageLoader = document.querySelector('#page-loader');
+if (pageLoader) {
+  const progressBar = pageLoader.querySelector('.page-loader-progress span');
+  const progressLabel = pageLoader.querySelector('.page-loader-status b');
+  const statusLabel = pageLoader.querySelector('.page-loader-status span');
+  let progress = 0;
+  let progressTimer;
+  const completePageLoad = () => {
+    if (pageLoader.classList.contains('is-complete')) return;
+    window.clearInterval(progressTimer);
+    progress = 100;
+    progressBar.style.width = '100%';
+    progressLabel.textContent = '100%';
+    statusLabel.textContent = 'Ready to create';
+    pageLoader.classList.add('is-complete');
+    document.body.classList.add('page-ready');
+    window.setTimeout(() => pageLoader.remove(), reducedMotion ? 0 : 1050);
+  };
+
+  if (reducedMotion) {
+    completePageLoad();
+  } else {
+    progressTimer = window.setInterval(() => {
+      progress = Math.min(progress + Math.ceil(Math.random() * 9), 92);
+      progressBar.style.width = `${progress}%`;
+      progressLabel.textContent = `${String(progress).padStart(2, '0')}%`;
+      if (progress > 58) statusLabel.textContent = 'Composing the signal';
+    }, 55);
+    window.setTimeout(completePageLoad, 1420);
+  }
+}
+
 for (const element of document.querySelectorAll('[data-bind]')) {
   const value = getPath(content, element.dataset.bind);
   if (value !== undefined) element.textContent = value;
