@@ -44,3 +44,7 @@
 - [x] Render toolkit URLs as safe external links with logo images or fallback marks on the public site.
 - [x] Protect the local admin dashboard with the requested password gate and a lock action.
 - [x] Make clear that browser-local password protection is not a substitute for server authentication.
+
+## Reference-inspired motion update
+- [x] Add a dark hero animation inspired by the supplied reference: responsive glowing nodes, connecting lines, pointer parallax, and cinematic profile scan/floating motion.
+- [x] Preserve SOURAJITVFX identity, supplied media, one-line white/red heading, mobile layout, and reduced-motion accessibility while adapting the visual direction.

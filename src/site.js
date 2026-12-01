@@ -93,5 +93,103 @@ if (cursorGlow && window.matchMedia('(pointer: fine)').matches && !reducedMotion
 const video = document.querySelector('.hero-video');
 if (video && reducedMotion) video.pause();
 
+const networkCanvas = document.querySelector('.hero-network');
+if (networkCanvas) {
+  const context = networkCanvas.getContext('2d');
+  let width = 0;
+  let height = 0;
+  let pixelRatio = 1;
+  let points = [];
+  let animationFrame = 0;
+  const pointer = { x: 0.5, y: 0.34 };
+  const targetPointer = { x: 0.5, y: 0.34 };
+
+  const createPoints = () => {
+    const count = Math.min(42, Math.max(22, Math.floor(window.innerWidth / 28)));
+    points = Array.from({ length: count }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.00018,
+      vy: (Math.random() - 0.5) * 0.00018,
+      depth: 0.55 + Math.random() * 0.9,
+      radius: 0.7 + Math.random() * 1.9,
+    }));
+  };
+
+  const resizeNetwork = () => {
+    const bounds = networkCanvas.getBoundingClientRect();
+    width = Math.max(1, bounds.width);
+    height = Math.max(1, bounds.height);
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    networkCanvas.width = Math.floor(width * pixelRatio);
+    networkCanvas.height = Math.floor(height * pixelRatio);
+    createPoints();
+  };
+
+  const renderNetwork = () => {
+    pointer.x += (targetPointer.x - pointer.x) * 0.035;
+    pointer.y += (targetPointer.y - pointer.y) * 0.035;
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    context.clearRect(0, 0, width, height);
+
+    const driftX = (pointer.x - 0.5) * 28;
+    const driftY = (pointer.y - 0.5) * 18;
+    const positions = points.map((point) => {
+      if (!reducedMotion) {
+        point.x += point.vx;
+        point.y += point.vy;
+        if (point.x < -0.08 || point.x > 1.08) point.vx *= -1;
+        if (point.y < -0.08 || point.y > 1.08) point.vy *= -1;
+      }
+      return {
+        x: point.x * width + driftX * point.depth,
+        y: point.y * height + driftY * point.depth,
+        point,
+      };
+    });
+
+    for (let index = 0; index < positions.length; index += 1) {
+      const source = positions[index];
+      for (let targetIndex = index + 1; targetIndex < positions.length; targetIndex += 1) {
+        const target = positions[targetIndex];
+        const distance = Math.hypot(source.x - target.x, source.y - target.y);
+        if (distance > 190) continue;
+        const alpha = (1 - distance / 190) * 0.24;
+        context.strokeStyle = `rgba(194, 255, 101, ${alpha})`;
+        context.lineWidth = 0.7;
+        context.beginPath();
+        context.moveTo(source.x, source.y);
+        context.lineTo(target.x, target.y);
+        context.stroke();
+      }
+    }
+
+    positions.forEach(({ x, y, point }) => {
+      context.fillStyle = 'rgba(246, 247, 242, 0.72)';
+      context.beginPath();
+      context.arc(x, y, point.radius, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = 'rgba(194, 255, 101, 0.16)';
+      context.beginPath();
+      context.arc(x, y, point.radius * 4.2, 0, Math.PI * 2);
+      context.fill();
+    });
+  };
+
+  const animateNetwork = () => {
+    renderNetwork();
+    if (!reducedMotion) animationFrame = requestAnimationFrame(animateNetwork);
+  };
+
+  resizeNetwork();
+  animateNetwork();
+  window.addEventListener('resize', resizeNetwork, { passive: true });
+  window.addEventListener('pointermove', (event) => {
+    targetPointer.x = event.clientX / Math.max(window.innerWidth, 1);
+    targetPointer.y = event.clientY / Math.max(window.innerHeight, 1);
+  }, { passive: true });
+  window.addEventListener('pagehide', () => cancelAnimationFrame(animationFrame), { once: true });
+}
+
 const year = document.querySelector('#current-year');
 if (year) year.textContent = new Date().getFullYear();
